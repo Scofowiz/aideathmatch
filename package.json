@@ -1,0 +1,21 @@
+{
+  "name": "aideathmatch",
+  "version": "1.0.0",
+  "description": "Death Match - Dual-layer fortress with Surface (Gallery) and Deep (Admin) layers",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "build": "tsc",
+    "preview": "wrangler pages dev ./public",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "hono": "^4.6.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20241112.0",
+    "typescript": "^5.3.0",
+    "wrangler": "^3.90.0"
+  }
+}

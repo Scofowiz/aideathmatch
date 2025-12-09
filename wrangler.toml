@@ -1,0 +1,83 @@
+# =============================================================================
+# DEATH MATCH - Dual Layer Architecture
+# =============================================================================
+# Surface Layer: Static gallery (Cloudflare Pages/CDN)
+# Deep Layer: Dynamic admin dashboard (Edge-rendered)
+# Bouncer: Worker routing between layers
+# =============================================================================
+
+name = "aideathmatch-core"
+main = "src/worker/index.ts"
+compatibility_date = "2024-12-09"
+
+# -----------------------------------------------------------------------------
+# Assets - Static Surface Layer (Gallery)
+# -----------------------------------------------------------------------------
+[assets]
+directory = "./public"
+
+# -----------------------------------------------------------------------------
+# Environment Variables
+# -----------------------------------------------------------------------------
+[vars]
+ENVIRONMENT = "production"
+SURFACE_DOMAIN = "aideathmatch.com"
+# SUDO_KEY is stored in secrets, not here
+
+# -----------------------------------------------------------------------------
+# KV Namespaces - Session tokens, caching
+# -----------------------------------------------------------------------------
+[[kv_namespaces]]
+binding = "SESSIONS"
+id = "sessions-kv-id"
+preview_id = "sessions-kv-preview"
+
+[[kv_namespaces]]
+binding = "CACHE"
+id = "cache-kv-id"
+preview_id = "cache-kv-preview"
+
+[[kv_namespaces]]
+binding = "WAITLIST_DB"
+id = "create-this-id-via-cli"           # Run: npx wrangler kv:namespace create WAITLIST_DB
+preview_id = "create-this-id-via-cli-preview"
+
+# -----------------------------------------------------------------------------
+# Durable Objects - $SUDO Token Economy Ledger
+# -----------------------------------------------------------------------------
+[[durable_objects.bindings]]
+name = "LEDGER"
+class_name = "SudoLedger"
+
+[[durable_objects.bindings]]
+name = "RATE_LIMITER"
+class_name = "RateLimiter"
+
+[[migrations]]
+tag = "v1"
+new_classes = ["SudoLedger", "RateLimiter"]
+
+# -----------------------------------------------------------------------------
+# Rate Limiting Rules
+# -----------------------------------------------------------------------------
+[[unsafe.bindings]]
+name = "RATE_LIMIT"
+type = "ratelimit"
+namespace_id = "1"
+simple = { limit = 100, period = 60 }
+
+# -----------------------------------------------------------------------------
+# Development Environment
+# -----------------------------------------------------------------------------
+[env.dev]
+name = "aideathmatch-dev"
+[env.dev.vars]
+ENVIRONMENT = "development"
+
+# -----------------------------------------------------------------------------
+# Staging Environment
+# -----------------------------------------------------------------------------
+[env.staging]
+name = "aideathmatch-staging"
+[env.staging.vars]
+ENVIRONMENT = "staging"
